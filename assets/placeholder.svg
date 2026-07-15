@@ -1,0 +1,14 @@
+<svg width="400" height="400" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">Placeholder gambar</title>
+  <desc id="desc">Latar belakang biru muda dengan ikon matanya</desc>
+  <rect width="400" height="400" rx="40" fill="#EAF1FF"/>
+  <circle cx="200" cy="200" r="92" fill="#CFE5FF"/>
+  <ellipse cx="200" cy="180" rx="78" ry="100" fill="#FFFFFF"/>
+  <path d="M120 190C120 136 160 88 200 88C240 88 280 136 280 190C280 228 258 266 200 266C142 266 120 232 120 190Z" fill="#0F172A"/>
+  <circle cx="173" cy="190" r="26" fill="#F6F8FF"/>
+  <circle cx="226" cy="190" r="26" fill="#F6F8FF"/>
+  <path d="M160 250C170 283 192 302 200 302C208 302 230 283 240 250" stroke="#0F172A" stroke-width="20" stroke-linecap="round"/>
+  <circle cx="168" cy="188" r="10" fill="#0F172A"/>
+  <circle cx="231" cy="188" r="10" fill="#0F172A"/>
+  <path d="M142 113C165 86 188 72 200 72C212 72 235 86 258 113" stroke="#7EA7FF" stroke-width="18" stroke-linecap="round"/>
+</svg>

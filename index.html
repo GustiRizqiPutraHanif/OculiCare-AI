@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OculiCare AI - Deteksi Kesehatan Mata & Asisten Obat</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./styles.css?v=4" />
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"></script>
+  </head>
+  <body>
+    <!-- Background glow elements for premium look -->
+    <div class="glow-bg">
+      <div class="glow-sphere glow-sphere--1"></div>
+      <div class="glow-sphere glow-sphere--2"></div>
+    </div>
+
+    <main class="app-container">
+      <!-- Header -->
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </div>
+          <div>
+            <h1>OculiCare <span class="accent-text">AI</span></h1>
+            <p class="subtitle">Deteksi Dini Kesehatan Mata & Asisten Obat Cerdas</p>
+          </div>
+        </div>
+        <div class="status-wrapper">
+          <span id="statusBadge" class="badge badge--loading">
+            <span class="pulse-dot"></span> Memuat Model...
+          </span>
+        </div>
+      </header>
+
+      <!-- Dashboard Layout -->
+      <div class="dashboard-grid">
+        
+        <!-- Left Panel: Input & Settings -->
+        <div class="dashboard-panel panel-input">
+          <div class="panel-card">
+            <div class="card-header">
+              <h2>Unggah Foto Mata</h2>
+              <p class="card-subtitle">Ambil foto mata sedekat dan sejelas mungkin untuk hasil deteksi optimal</p>
+            </div>
+
+            <!-- Upload Area -->
+            <div class="upload-area" id="dropArea">
+              <div class="preview-container">
+                <img id="preview" src="./assets/placeholder.svg" alt="Preview gambar mata" />
+                <div class="drag-overlay">Lepaskan gambar di sini...</div>
+              </div>
+              
+              <div class="upload-controls">
+                <label class="upload-button" for="imageInput">
+                  <input id="imageInput" type="file" accept="image/*" hidden />
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                  <span>Pilih Gambar</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button id="predictButton" class="primary-btn" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <span>Analisis Gambar</span>
+              </button>
+            </div>
+
+            <!-- API Configuration -->
+            <div class="api-section">
+              <details id="apiSettings">
+                <summary>
+                  <div class="summary-content">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="api-icon">
+                      <rect x="2" y="12" width="20" height="8" rx="2" ry="2" />
+                      <rect x="2" y="4" width="20" height="8" rx="2" ry="2" />
+                      <line x1="6" y1="8" x2="6.01" y2="8" />
+                      <line x1="6" y1="16" x2="6.01" y2="16" />
+                    </svg>
+                    <span>Pengaturan API Gemini AI</span>
+                    <span id="apiStatusDot" class="status-dot"></span>
+                  </div>
+                </summary>
+                <div class="api-content">
+                  <p class="api-hint">Aplikasi ini memerlukan kunci Google Gemini API untuk memberikan rekomendasi obat sementara.</p>
+                  <div class="api-input-row">
+                    <input id="apiKeyInput" type="password" placeholder="Masukkan Gemini API Key" />
+                    <button id="saveApiKeyBtn" class="small-btn">Simpan</button>
+                  </div>
+                  <p class="api-link-hint">
+                    Dapatkan kunci API gratis di
+                    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.
+                  </p>
+                  <div id="apiStatus" class="api-status"></div>
+                </div>
+              </details>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Panel: Results & Medication -->
+        <div class="dashboard-panel panel-results">
+          
+          <!-- Empty State (Shown before detection) -->
+          <div id="emptyState" class="panel-card empty-card">
+            <div class="empty-state-content">
+              <div class="empty-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m-3-3h6" />
+                </svg>
+              </div>
+              <h3>Menunggu Analisis</h3>
+              <p>Unggah foto mata Anda dan klik tombol <strong>"Analisis Gambar"</strong> untuk melihat hasil analisis penyakit mata dan rekomendasi pertolongan pertama dari AI.</p>
+            </div>
+          </div>
+
+          <!-- Analysis Results Card (Hidden initially) -->
+          <div id="resultSection" class="panel-card result-section hidden">
+            <div class="card-header">
+              <h2>Hasil Deteksi Penyakit</h2>
+              <p class="card-subtitle">Probabilitas kecocokan berdasarkan model kecerdasan buatan</p>
+            </div>
+            
+            <div class="diagnosis-wrapper">
+              <div class="top-result-glow">
+                <div class="top-result-label">Kemungkinan Terbesar:</div>
+                <div id="topResult" class="top-result"></div>
+              </div>
+              
+              <div class="progress-list-header">Daftar Probabilitas Semua Kelas</div>
+              <ul id="resultList" class="result-list"></ul>
+            </div>
+          </div>
+
+          <!-- Medication Recommendation Card (Hidden initially) -->
+          <div id="medicationSection" class="panel-card medication-section hidden">
+            <div class="card-header border-top">
+              <div class="med-header-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="med-title-icon">
+                  <path d="M4.82 4.82a10 10 0 0 1 14.14 0c3.9 3.9 3.9 10.23 0 14.14a10 10 0 0 1-14.14 0 10 10 0 0 1 0-14.14Z" />
+                  <line x1="12" y1="8" x2="12" y2="16" />
+                  <line x1="8" y1="12" x2="16" y2="12" />
+                </svg>
+                <h2>Rekomendasi Obat Sementara & Edukasi</h2>
+              </div>
+              <p class="card-subtitle">Saran pertolongan pertama yang ditenagai oleh Google Gemini AI</p>
+            </div>
+
+            <!-- Loading Medication Skeleton -->
+            <div id="medicationLoading" class="medication-loading hidden">
+              <div class="skeleton-header-glow"></div>
+              <div class="skeleton-text line-1"></div>
+              <div class="skeleton-text line-2"></div>
+              <div class="skeleton-cards">
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+              </div>
+              <div class="skeleton-warning"></div>
+            </div>
+
+            <!-- Error medication -->
+            <div id="medicationError" class="medication-error hidden"></div>
+
+            <!-- Content medication -->
+            <div id="medicationDetails" class="medication-details"></div>
+          </div>
+          
+        </div>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <p>&copy; 2026 OculiCare AI. Proyek Mata Kuliah Kecerdasan Buatan.</p>
+    </footer>
+
+    <script src="./script.js?v=4"></script>
+  </body>
+</html>
